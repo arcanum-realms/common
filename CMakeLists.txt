@@ -163,6 +163,15 @@ if(BUILD_TESTING)
 
     include(GoogleTest)
     gtest_discover_tests(common_tests)
+
+    # An executable of its own: AllocCounter.h replaces the global operator new.
+    add_executable(common_allocation_tests tests/concurrent/RingBufferAllocationTest.cpp)
+    target_include_directories(common_allocation_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests
+    )
+    target_link_libraries(common_allocation_tests PRIVATE GTest::gtest_main aeron::aeron)
+    gtest_discover_tests(common_allocation_tests)
 endif()
 
 #### Benchmarks

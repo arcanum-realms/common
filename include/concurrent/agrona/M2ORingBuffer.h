@@ -93,14 +93,13 @@ namespace agrona::concurrent::ringbuffer {
             const int maxBlockLength = capacity - headIndex;
             int bytesRead = 0;
 
-            auto cleanup = aeron::util::InvokeOnScopeExit{
-                [&]() {
-                    if (bytesRead != 0) {
-                        buffer.setMemory(headIndex, static_cast<std::size_t>(bytesRead), 0);
-                        buffer.putInt64Ordered(headPositionIndex, head + bytesRead);
-                    }
+            // Not aeron::util::InvokeOnScopeExit: it holds a std::function, which allocates on every call.
+            auto onExit = make_scope_exit([&]() {
+                if (bytesRead != 0) {
+                    buffer.setMemory(headIndex, static_cast<std::size_t>(bytesRead), 0);
+                    buffer.putInt64Ordered(headPositionIndex, head + bytesRead);
                 }
-            };
+            });
 
             while ((bytesRead < maxBlockLength) && (messagesRead < messageCountLimit)) {
                 const int recordIndex = headIndex + bytesRead;
