@@ -5,12 +5,22 @@
 
 // SipHash-2-4 128-bit known-answer vector (veorq/SipHash vectors_sip128[15]):
 // key = 00..0f, input = 00..0e (15 bytes).
+// Expected tags from `openssl mac -macopt size:16 SIPHASH` with the key 00..0f.
+TEST(SipHash, ReferenceVectorEmpty) {
+    uint8_t key[16]; for (int i = 0; i < 16; ++i) key[i] = static_cast<uint8_t>(i);
+    const uint8_t in[1] = {};
+    auto tag = crypto::sipHash24(key, in, 0);
+    const uint8_t exp[16] = {0xa3,0x81,0x7f,0x04,0xba,0x25,0xa8,0xe6,
+                             0x6d,0xf6,0x72,0x14,0xc7,0x55,0x02,0x93};
+    EXPECT_EQ(0, std::memcmp(tag.data(), exp, 16));
+}
+
 TEST(SipHash, ReferenceVector15) {
     uint8_t key[16]; for (int i = 0; i < 16; ++i) key[i] = static_cast<uint8_t>(i);
     uint8_t in[15];  for (int i = 0; i < 15; ++i) in[i]  = static_cast<uint8_t>(i);
     auto tag = crypto::sipHash24(key, in, sizeof(in));
-    const uint8_t exp[16] = {0xa3,0x81,0x7f,0x04,0xba,0x25,0xa8,0xe6,
-                             0x6d,0xf6,0x72,0x14,0xc7,0x55,0x02,0x93};
+    const uint8_t exp[16] = {0x54,0x93,0xe9,0x99,0x33,0xb0,0xa8,0x11,
+                             0x7e,0x08,0xec,0x0f,0x97,0xcf,0xc3,0xd9};
     EXPECT_EQ(0, std::memcmp(tag.data(), exp, 16));
 }
 
