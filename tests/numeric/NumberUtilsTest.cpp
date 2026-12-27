@@ -137,3 +137,12 @@ TEST(NumberUtilsTest, L18_FastAtoiJustOverMaxInt32) {
     // 2147483648 is INT32_MAX+1, should clamp
     EXPECT_EQ(fast_atoi("2147483648"), INT32_MAX);
 }
+
+// Every last digit around the limit, and one digit more.
+TEST(NumberUtilsTest, FastAtoiClampsAtTheLimitRegression) {
+    EXPECT_EQ(fast_atoi("2147483646"), INT32_MAX - 1);
+    EXPECT_EQ(fast_atoi("2147483647"), INT32_MAX);
+    EXPECT_EQ(fast_atoi("2147483649"), INT32_MAX);
+    EXPECT_EQ(fast_atoi("2147483650"), INT32_MAX);
+    EXPECT_EQ(fast_atoi("21474836470"), INT32_MAX);
+}
